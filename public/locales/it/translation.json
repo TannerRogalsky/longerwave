@@ -21,6 +21,7 @@
     "language_de": "Tedesco"
   },
   "spectrum": {
+    "grid": "Griglia dello spettro",
     "guessing": "Indovinando...",
     "target": "Target"
   },
@@ -33,16 +34,18 @@
     "the_player": "IL GIOCATORE"
   },
   "counterguess": {
-    "more_left": "Il target si trova sulla sinistra",
-    "more_right": "Il target si trova sulla destra",
+    "more_up_left": "Il target si trova in alto a sinistra",
+    "more_up_right": "Il target si trova in alto a destra",
+    "more_down_left": "Il target si trova in basso a sinistra",
+    "more_down_right": "Il target si trova in basso a destra",
     "players_clue": "L'indizio di {{givername}}",
-    "waiting_guess_team": "In attesa che il team {{guessteam}} indovini destra/sinistra..."
+    "waiting_guess_team": "In attesa che il team {{guessteam}} indovini il quadrante del target..."
   },
   "giveclue": {
     "waiting_for_clue": "In attesa che {{givername}} fornisca un indizio...",
     "draw_other_hand": "Estrai una carta diversa",
     "clue": "Indizio...",
-    "instructions": "Il tuo indizio dovrebbe essere un concetto che si trova nello spettro fornito, concettualmente situato tra i due estremi, dove si trova il target. Ad esempio, \"caffè\" potrebbe essere un buon indizio che si trova nello spettro da \"caldo\" a \"freddo\".",
+    "instructions": "Il tuo indizio dovrebbe essere un concetto che si trova nello spettro bidimensionale fornito, concettualmente situato tra i due estremi di ciascuna coppia, dove si trova il target. Ad esempio, \"caffè\" potrebbe essere un buon indizio che si trova nello spettro da \"caldo\" a \"freddo\" e da \"economico\" a \"costoso\".",
     "focus1": "Esprimi un pensiero singolo",
     "focus2": "Resta sull'argomento",
     "focus3": "I numeri non sono ammessi",

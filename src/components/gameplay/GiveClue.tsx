@@ -16,7 +16,8 @@ export function GiveClue() {
     gameState,
     localPlayer,
     clueGiver,
-    spectrumCard,
+    spectrumCardX,
+    spectrumCardY,
     setGameState,
   } = useContext(GameModelContext);
   const inputElement = useRef<HTMLInputElement>(null);
@@ -35,7 +36,10 @@ export function GiveClue() {
     return (
       <div>
         <Animate animation="wipe-reveal-right">
-          <Spectrum spectrumCard={spectrumCard} />
+          <Spectrum
+            spectrumCardX={spectrumCardX}
+            spectrumCardY={spectrumCardY}
+          />
         </Animate>
         <CenteredColumn>
           <div>
@@ -53,14 +57,14 @@ export function GiveClue() {
 
     setGameState({
       clue: inputElement.current.value,
-      guess: 10,
+      guess: { x: 10, y: 10 },
       roundPhase: RoundPhase.MakeGuess,
     });
   };
 
   const redrawCard = () =>
     setGameState({
-      deckIndex: gameState.deckIndex + 1,
+      deckIndex: gameState.deckIndex + 2,
       spectrumTarget: RandomSpectrumTarget(),
     });
 
@@ -74,7 +78,8 @@ export function GiveClue() {
       <Animate animation="wipe-reveal-right">
         <Spectrum
           targetValue={gameState.spectrumTarget}
-          spectrumCard={spectrumCard}
+          spectrumCardX={spectrumCardX}
+          spectrumCardY={spectrumCardY}
         />
       </Animate>
       <CenteredColumn>

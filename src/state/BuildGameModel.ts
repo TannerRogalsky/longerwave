@@ -16,13 +16,20 @@ export interface GameModel {
   gameState: GameState;
   localPlayer: Player;
   clueGiver: Player | null;
-  spectrumCard: [string, string];
+  spectrumCardX: [string, string];
+  spectrumCardY: [string, string];
   setGameState: (newState: Partial<GameState>) => void;
   setPlayerName: (newName: string) => void;
 }
 
-const getSeededDeck = memoize((seed: string, cards: [string, string][]) =>
-  shuffleSeed.shuffle(cards, seed)
+type SpectrumCard = [string, string];
+
+const getSeededDeck = memoize(
+  (seed: string, cards: SpectrumCard[]) => shuffleSeed.shuffle(cards, seed),
+  (seed: string, cards: SpectrumCard[]) =>
+    `${seed}|${cards.length}|${cards[0]?.[0] ?? ""}|${
+      cards[cards.length - 1]?.[1] ?? ""
+    }`
 );
 
 export function BuildGameModel(
@@ -39,7 +46,6 @@ export function BuildGameModel(
       }
     : null;
 
-  type SpectrumCard = [string, string];
   const basicCards = tSpectrumCards("basic", {
     returnObjects: true,
   }) as SpectrumCard[];
@@ -56,7 +62,9 @@ export function BuildGameModel(
       id: localPlayerId,
     },
     clueGiver,
-    spectrumCard: spectrumDeck[gameState.deckIndex % spectrumDeck.length],
+    spectrumCardX: spectrumDeck[gameState.deckIndex % spectrumDeck.length],
+    spectrumCardY:
+      spectrumDeck[(gameState.deckIndex + 1) % spectrumDeck.length],
     setGameState,
     setPlayerName,
   };

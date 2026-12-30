@@ -19,14 +19,15 @@ export function NewRound(
   const newState: Partial<GameState> = {
     clueGiver: playerId,
     roundPhase: RoundPhase.GiveClue,
-    deckIndex: gameState.deckIndex + 1,
+    deckIndex: gameState.deckIndex + 2,
     turnsTaken: gameState.turnsTaken + 1,
     spectrumTarget: RandomSpectrumTarget(),
   };
 
   if (gameModel.clueGiver !== null) {
     newState.previousTurn = {
-      spectrumCard: gameModel.spectrumCard,
+      spectrumCardX: gameModel.spectrumCardX,
+      spectrumCardY: gameModel.spectrumCardY,
       spectrumTarget: gameState.spectrumTarget,
       clueGiverName: gameModel.clueGiver.name,
       clue: gameState.clue,

@@ -4,7 +4,7 @@ import { InitialGameState, Team, GameState } from "../../state/GameState";
 import { TestContext } from "./TestContext";
 
 const onePlayerGame: GameState = {
-  ...InitialGameState(),
+  ...InitialGameState("en"),
   players: {
     playerId: {
       name: "Player",
@@ -17,8 +17,8 @@ const onePlayerGame: GameState = {
 test("Applies 4 points for a perfect guess", () => {
   const gameState = {
     ...onePlayerGame,
-    spectrumTarget: 1,
-    guess: 1,
+    spectrumTarget: { x: 1, y: 1 },
+    guess: { x: 1, y: 1 },
   };
 
   const component = render(
@@ -34,8 +34,8 @@ test("Applies 4 points for a perfect guess", () => {
 test("Applies 2 points for off by 2", () => {
   const gameState = {
     ...onePlayerGame,
-    spectrumTarget: 1,
-    guess: 3,
+    spectrumTarget: { x: 1, y: 1 },
+    guess: { x: 3, y: 1 },
   };
 
   const component = render(
@@ -51,8 +51,8 @@ test("Applies 2 points for off by 2", () => {
 test("Applies 0 points for off by 3", () => {
   const gameState = {
     ...onePlayerGame,
-    spectrumTarget: 1,
-    guess: 4,
+    spectrumTarget: { x: 1, y: 1 },
+    guess: { x: 4, y: 1 },
   };
 
   const component = render(
@@ -68,9 +68,9 @@ test("Applies 0 points for off by 3", () => {
 test("Includes the score for a correct counter guess", () => {
   const gameState: GameState = {
     ...onePlayerGame,
-    spectrumTarget: 1,
-    guess: 3,
-    counterGuess: "left",
+    spectrumTarget: { x: 1, y: 9 },
+    guess: { x: 3, y: 10 },
+    counterGuess: "down-left",
   };
 
   const component = render(
@@ -88,9 +88,9 @@ test("Includes the score for a correct counter guess", () => {
 test("Includes the score for a wrong counter guess", () => {
   const gameState: GameState = {
     ...onePlayerGame,
-    spectrumTarget: 1,
-    guess: 3,
-    counterGuess: "right",
+    spectrumTarget: { x: 1, y: 9 },
+    guess: { x: 3, y: 10 },
+    counterGuess: "up-left",
   };
 
   const component = render(
@@ -109,8 +109,8 @@ test("Applies catchup rule", () => {
   const gameState = {
     ...onePlayerGame,
     rightScore: 4,
-    spectrumTarget: 1,
-    guess: 1,
+    spectrumTarget: { x: 1, y: 1 },
+    guess: { x: 1, y: 1 },
   };
 
   const component = render(

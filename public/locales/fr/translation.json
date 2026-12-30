@@ -17,6 +17,7 @@
     "reset_room": "Réinitialiser le Salon"
   },
   "spectrum": {
+    "grid": "Grille de spectre",
     "guessing": "En cours de déduction...",
     "target": "Cible"
   },
@@ -29,16 +30,18 @@
     "the_player": "LE JOUEUR"
   },
   "counterguess": {
-    "more_left": "La cible est sur la gauche",
-    "more_right": "La cible est sur la droite",
+    "more_up_left": "La cible est en haut à gauche",
+    "more_up_right": "La cible est en haut à droite",
+    "more_down_left": "La cible est en bas à gauche",
+    "more_down_right": "La cible est en bas à droite",
     "players_clue": "Indice fourni par {{givername}}",
-    "waiting_guess_team": "En attente d'une déduction de positionnement à fournir par {{guessteam}}..."
+    "waiting_guess_team": "En attente de la déduction de {{guessteam}} sur le quadrant de la cible..."
   },
   "giveclue": {
     "waiting_for_clue": "En attente d'un indice à fournir par {{givername}}...",
     "draw_other_hand": "Dessiner une autre carte",
     "clue": "Indice...",
-    "instructions": "Votre indice doit être un concept en rapport avec l'éventail de valeur donnée, situé conceptuellement là où se trouve la cible entre les deux extrêmes. Par exemple, \"café\" pourrait être un bon indice reposant sur un éventail de valeur entre \"chaud\" et \"froid\".",
+    "instructions": "Votre indice doit être un concept en rapport avec le spectre bidimensionnel donné, situé conceptuellement là où se trouve la cible entre les deux extrêmes de chaque paire. Par exemple, \"café\" pourrait être un bon indice reposant sur un spectre entre \"chaud\" et \"froid\" et entre \"bon marché\" et \"cher\".",
     "focus1": "Formulez une seule idée",
     "focus2": "Restez sur le thème",
     "focus3": "Pas de chiffre autorisé",

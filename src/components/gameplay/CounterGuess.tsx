@@ -15,7 +15,8 @@ export function CounterGuess() {
     gameState,
     localPlayer,
     clueGiver,
-    spectrumCard,
+    spectrumCardX,
+    spectrumCardY,
     setGameState,
   } = useContext(GameModelContext);
 
@@ -29,7 +30,11 @@ export function CounterGuess() {
   if (notMyTurn) {
     return (
       <div>
-        <Spectrum spectrumCard={spectrumCard} guessingValue={gameState.guess} />
+        <Spectrum
+          spectrumCardX={spectrumCardX}
+          spectrumCardY={spectrumCardY}
+          guessingValue={gameState.guess}
+        />
         <CenteredColumn>
           <div>
             {t("counterguess.players_clue", { givername: clueGiver.name })}:{" "}
@@ -47,24 +52,42 @@ export function CounterGuess() {
 
   return (
     <div>
-      <Spectrum spectrumCard={spectrumCard} guessingValue={gameState.guess} />
+      <Spectrum
+        spectrumCardX={spectrumCardX}
+        spectrumCardY={spectrumCardY}
+        guessingValue={gameState.guess}
+      />
       <CenteredColumn>
         <div>
           {t("counterguess.players_clue", { givername: clueGiver.name })}:{" "}
           <strong>{gameState.clue}</strong>
         </div>
       </CenteredColumn>
-      <CenteredRow>
+      <CenteredRow style={{ flexWrap: "wrap", maxWidth: 420, margin: "0 auto" }}>
         <Button
-          text={t("counterguess.more_left")}
+          text={t("counterguess.more_up_left")}
           onClick={() =>
-            setGameState(ScoreTeamRound(gameState, clueGiver.team, "left"))
+            setGameState(ScoreTeamRound(gameState, clueGiver.team, "up-left"))
           }
         />
         <Button
-          text={t("counterguess.more_right")}
+          text={t("counterguess.more_up_right")}
           onClick={() =>
-            setGameState(ScoreTeamRound(gameState, clueGiver.team, "right"))
+            setGameState(ScoreTeamRound(gameState, clueGiver.team, "up-right"))
+          }
+        />
+        <Button
+          text={t("counterguess.more_down_left")}
+          onClick={() =>
+            setGameState(ScoreTeamRound(gameState, clueGiver.team, "down-left"))
+          }
+        />
+        <Button
+          text={t("counterguess.more_down_right")}
+          onClick={() =>
+            setGameState(
+              ScoreTeamRound(gameState, clueGiver.team, "down-right")
+            )
           }
         />
       </CenteredRow>

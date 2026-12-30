@@ -12,13 +12,15 @@ import {
 } from "../../state/GameState";
 import { GameModelContext } from "../../state/GameModelContext";
 import { NewRound } from "../../state/NewRound";
+import { IsCounterGuessCorrect } from "../../state/ScoreRound";
 import { Info } from "../common/Info";
 
 import { Trans, useTranslation } from "react-i18next";
 
 export function ViewScore() {
   const { t } = useTranslation();
-  const { gameState, clueGiver, spectrumCard } = useContext(GameModelContext);
+  const { gameState, clueGiver, spectrumCardX, spectrumCardY } =
+    useContext(GameModelContext);
 
   if (!clueGiver) {
     return null;
@@ -31,16 +33,17 @@ export function ViewScore() {
     bonusCoopTurn = true;
   }
 
-  const wasCounterGuessCorrect =
-    (gameState.counterGuess === "left" &&
-      gameState.spectrumTarget < gameState.guess) ||
-    (gameState.counterGuess === "right" &&
-      gameState.spectrumTarget > gameState.guess);
+  const wasCounterGuessCorrect = IsCounterGuessCorrect(
+    gameState.spectrumTarget,
+    gameState.guess,
+    gameState.counterGuess
+  );
 
   return (
     <div>
       <Spectrum
-        spectrumCard={spectrumCard}
+        spectrumCardX={spectrumCardX}
+        spectrumCardY={spectrumCardY}
         handleValue={gameState.guess}
         targetValue={gameState.spectrumTarget}
       />

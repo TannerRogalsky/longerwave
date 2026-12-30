@@ -50,12 +50,20 @@ export type PlayersTeams = {
   };
 };
 
+export type SpectrumValue = {
+  x: number;
+  y: number;
+};
+
+export type CounterGuess = "up-left" | "up-right" | "down-left" | "down-right";
+
 export type TurnSummaryModel = {
-  spectrumCard: [string, string];
+  spectrumCardX: [string, string];
+  spectrumCardY: [string, string];
   clueGiverName: string;
   clue: string;
-  spectrumTarget: number;
-  guess: number;
+  spectrumTarget: SpectrumValue;
+  guess: SpectrumValue;
 };
 
 export interface GameState {
@@ -64,10 +72,10 @@ export interface GameState {
   turnsTaken: number;
   deckSeed: string;
   deckIndex: number;
-  spectrumTarget: number;
+  spectrumTarget: SpectrumValue;
   clue: string;
-  guess: number;
-  counterGuess: "left" | "right";
+  guess: SpectrumValue;
+  counterGuess: CounterGuess;
   players: PlayersTeams;
   clueGiver: string;
   leftScore: number;
@@ -87,8 +95,8 @@ export function InitialGameState(deckLanguage: string): GameState {
     deckIndex: 0,
     spectrumTarget: RandomSpectrumTarget(),
     clue: "",
-    guess: 0,
-    counterGuess: "left",
+    guess: { x: 10, y: 10 },
+    counterGuess: "up-left",
     players: {},
     clueGiver: "",
     leftScore: 0,

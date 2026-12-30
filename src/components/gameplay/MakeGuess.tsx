@@ -1,5 +1,10 @@
 import React, { useContext } from "react";
-import { GameType, RoundPhase, TeamName } from "../../state/GameState";
+import {
+  GameType,
+  RoundPhase,
+  SpectrumValue,
+  TeamName,
+} from "../../state/GameState";
 import { Spectrum } from "../common/Spectrum";
 import { CenteredColumn } from "../common/LayoutElements";
 import { Button } from "../common/Button";
@@ -11,8 +16,14 @@ import { useTranslation } from "react-i18next";
 
 export function MakeGuess() {
   const { t } = useTranslation();
-  const { gameState, localPlayer, clueGiver, spectrumCard, setGameState } =
-    useContext(GameModelContext);
+  const {
+    gameState,
+    localPlayer,
+    clueGiver,
+    spectrumCardX,
+    spectrumCardY,
+    setGameState,
+  } = useContext(GameModelContext);
 
   if (!clueGiver) {
     return null;
@@ -28,7 +39,11 @@ export function MakeGuess() {
   if (notMyTurn) {
     return (
       <div>
-        <Spectrum spectrumCard={spectrumCard} guessingValue={gameState.guess} />
+        <Spectrum
+          spectrumCardX={spectrumCardX}
+          spectrumCardY={spectrumCardY}
+          guessingValue={gameState.guess}
+        />
         <CenteredColumn>
           <div>
             {t("makeguess.players_clue", { givername: clueGiver.name })}:{" "}
@@ -63,9 +78,10 @@ export function MakeGuess() {
   return (
     <div>
       <Spectrum
-        spectrumCard={spectrumCard}
+        spectrumCardX={spectrumCardX}
+        spectrumCardY={spectrumCardY}
         handleValue={gameState.guess}
-        onChange={(guess: number) => {
+        onChange={(guess: SpectrumValue) => {
           setGameState({
             guess,
           });
@@ -83,10 +99,11 @@ export function MakeGuess() {
             })}
             onClick={() => {
               RecordEvent("guess_submitted", {
-                spectrum_card: spectrumCard.join("|"),
+                spectrum_card_x: spectrumCardX.join("|"),
+                spectrum_card_y: spectrumCardY.join("|"),
                 clue: gameState.clue,
-                target: gameState.spectrumTarget.toString(),
-                guess: gameState.guess.toString(),
+                target: `${gameState.spectrumTarget.x},${gameState.spectrumTarget.y}`,
+                guess: `${gameState.guess.x},${gameState.guess.y}`,
               });
 
               if (gameState.gameType === GameType.Teams) {

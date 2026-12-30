@@ -17,6 +17,7 @@
     "reset_room": "Resetar Sala"
   },
   "spectrum": {
+    "grid": "Grade do espectro",
     "guessing": "Adivinhando...",
     "target": "Alvo"
   },
@@ -29,16 +30,18 @@
     "the_player": "O JOGADOR"
   },
   "counterguess": {
-    "more_left": "O alvo está a esquerda",
-    "more_right": "O alvo está a direita",
+    "more_up_left": "O alvo está acima à esquerda",
+    "more_up_right": "O alvo está acima à direita",
+    "more_down_left": "O alvo está abaixo à esquerda",
+    "more_down_right": "O alvo está abaixo à direita",
     "players_clue": "dica de {{givername}}",
-    "waiting_guess_team": "Esperando por {{guessteam}} para responder esquerda/direita..."
+    "waiting_guess_team": "Esperando por {{guessteam}} para responder em qual quadrante está o alvo..."
   },
   "giveclue": {
     "waiting_for_clue": "Esperando {{givername}} dar uma dica...",
     "draw_other_hand": "Comprar uma carta diferente",
     "clue": "Dica...",
-    "instructions": "Sua dica deve ser algum conceito dentro do espectro, localizado onde o alvo está entre os dois extremos. Por exemplo, \"café\" pode ser uma boa dica dentro do espectro de \"quente\" e \"frio\".",
+    "instructions": "Sua dica deve ser algum conceito dentro do espectro bidimensional, localizado onde o alvo está entre os dois extremos de cada par. Por exemplo, \"café\" pode ser uma boa dica dentro do espectro de \"quente\" e \"frio\" e de \"barato\" a \"caro\".",
     "focus1": "Use uma só ideia",
     "focus2": "Mantenha-se no tópico",
     "focus3": "Números não são permitidos",

@@ -1,5 +1,7 @@
-export function GetScore(target: number, guess: number) {
-  const difference = Math.abs(target - guess);
+import { SpectrumValue } from "./GameState";
+
+export function GetScore(target: SpectrumValue, guess: SpectrumValue) {
+  const difference = Math.hypot(target.x - guess.x, target.y - guess.y);
   if (difference > 2) {
     return 0;
   }

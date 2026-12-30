@@ -35,7 +35,8 @@ export function PreviousTurnResult(props: TurnSummaryModel) {
       >
         <div style={glassStyle} />
         <Spectrum
-          spectrumCard={props.spectrumCard}
+          spectrumCardX={props.spectrumCardX}
+          spectrumCardY={props.spectrumCardY}
           handleValue={props.guess}
           targetValue={props.spectrumTarget}
         />

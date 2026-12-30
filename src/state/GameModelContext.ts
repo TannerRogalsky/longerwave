@@ -10,7 +10,8 @@ export const GameModelContext = createContext<GameModel>({
     team: Team.Unset,
   },
   clueGiver: null,
-  spectrumCard: ["left", "right"],
+  spectrumCardX: ["left", "right"],
+  spectrumCardY: ["bottom", "top"],
   setGameState: (newState) => {
     console.warn(
       "GameModelContext not provided. Got setGameState: " +

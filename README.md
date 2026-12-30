@@ -5,15 +5,15 @@ Real-time online adaptation of the Wavelength party game
 
 The game is an online adaptation of the social game Wavelength, which can be played via telephone or video conference. In times of remote work, home office work and social distancing in the wake of the Corona pandemic, this adaptation supports virtual teaming and shared enjoyment.
 
-In the game, one player describes the other players with a hint, on a scale between which a mark is placed. The aim is to relate the value system of the tipster to one's own value system. The other players discuss how the tipster might understand the clue and where his clues might lie on this scale.
+In the game, one player describes the other players with a hint on a two-dimensional grid. The grid is bounded by two pairs of opposing terms: one pair for the horizontal axis and one pair for the vertical axis. The aim is to relate the value system of the tipster to one's own value system. The other players discuss how the tipster might understand the clue and where it might lie on this grid.
 
 ## How is the game played?
 
-In the game, two teams take turns playing against each other. One team member is shown two opposing terms. A point is marked on a scale between these two terms. This point is now to be described to the other team members as precisely as possible with a word, a term or a short sentence.
+In the game, two teams take turns playing against each other. One team member is shown a grid bounded by two different Spectrum Cards (two pairs of opposing terms). A target point is marked somewhere on the grid. This point is now to be described to the other team members as precisely as possible with a word, a term or a short sentence.
 
-Their own team does not know this position and now tries to hit the point as accurately as possible. The closer the team has placed the marker to the point, the more points it wins. Up to four points are possible here.
+Their own team does not know this position and now tries to hit the point as accurately as possible by placing a marker on the grid. The closer the team has placed the marker to the target, the more points it wins. Up to four points are possible here.
 
-After the team's guess attempt, the other team also has the opportunity to score a point by guessing whether the marker is to the left or right of the other team's guess. If the team is correct, they receive one point.
+After the team's guess attempt, the other team also has the opportunity to score a point by guessing which quadrant the target is in relative to the other team's guess (up-left, up-right, down-left or down-right). If the team is correct, they receive one point.
 
 The first team to score 10 points wins.
 

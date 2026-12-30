@@ -21,6 +21,7 @@
         "language_de": "Deutsch"
         },
     "spectrum": {
+        "grid": "Spektrum-Raster",
         "guessing": "Raten...",
         "target": "Ziel"
     },
@@ -33,16 +34,18 @@
         "the_player": "DIE SPIELER"
     },
     "counterguess": {
-        "more_left": "Ziel ist weiter links",
-        "more_right": "Ziel ist weiter rechts",
+        "more_up_left": "Ziel ist oben links",
+        "more_up_right": "Ziel ist oben rechts",
+        "more_down_left": "Ziel ist unten links",
+        "more_down_right": "Ziel ist unten rechts",
         "players_clue": "{{givername}}'s Hinweis",
-        "waiting_guess_team": "Warte auf den Rateversuche links/rechts von Team {{guessteam}}..."
+        "waiting_guess_team": "Warte auf den Rateversuch von Team {{guessteam}}, in welchem Bereich das Ziel liegt..."
     },
     "giveclue": {
         "waiting_for_clue": "Warte auf den Hinweis von {{givername}}",
         "draw_other_hand": "Ziehe andere Karten",
         "clue": "Hinweis...",
-        "instructions": "Dein Hinweis sollte sich im Spektrum zwischen den beiden Begriffe befinden und ungefähr die Position des vorgegeben Ziels zwischen diesen beiden Extremen liegen. Zum Beispiel kann 'Kaffee' ein guter Hinweis für ein warmes oder hei0es Getränk auf dem Spektrum 'heiß' und 'kalt' sein.",
+        "instructions": "Dein Hinweis sollte sich im zweidimensionalen Spektrum zwischen den beiden Begriffspaaren befinden und ungefähr dort liegen, wo das vorgegebene Ziel relativ zu beiden Achsen positioniert ist. Zum Beispiel kann 'Kaffee' ein guter Hinweis auf dem Spektrum 'heiß'-'kalt' und 'billig'-'teuer' sein.",
         "focus1": "Beschreibe einen einzelnen Gedanken",
         "focus2": "Fokussiere Dich auf das Thema",
         "focus3": "Keine Zahlen erlaubt",

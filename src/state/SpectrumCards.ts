@@ -21,11 +21,9 @@ export const deckCardsSchema = z.object({
 
 export type DeckCards = z.infer<typeof deckCardsSchema>;
 
-export const spectrumDeckSchema = z.object({
+export const spectrumDeckSchema = deckCardsSchema.extend({
   language: z.enum(allLanguages),
   revision: z.int().positive(),
-  basic: z.array(spectrumCardSchema).min(1),
-  advanced: z.array(spectrumCardSchema).min(1),
 });
 
 export type SpectrumDeck = z.infer<typeof spectrumDeckSchema>;

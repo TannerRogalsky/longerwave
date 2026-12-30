@@ -9,10 +9,10 @@ export function isAllowedOrigin(origin: string | null, url: URL) {
 
 export function corsHeaders(request: Request, url: URL): Headers {
   const headers = new Headers();
+  headers.set("Vary", "Origin");
   const origin = request.headers.get("Origin");
   if (isAllowedOrigin(origin, url)) {
     headers.set("Access-Control-Allow-Origin", origin!);
-    headers.set("Vary", "Origin");
     headers.set("Access-Control-Allow-Methods", "GET, OPTIONS");
   }
   return headers;

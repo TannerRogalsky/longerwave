@@ -175,7 +175,12 @@ export async function handleCardsRequest(
   if (parts[0] !== "api" || parts[1] !== "spectrum-cards" || !parts[2]) {
     return jsonResponse({ error: "Not found" }, headers, 404);
   }
-  const language = decodeURIComponent(parts[2]);
+  let language: string;
+  try {
+    language = decodeURIComponent(parts[2]);
+  } catch {
+    return jsonResponse({ error: "Invalid language" }, headers, 400);
+  }
   if (!isDeckLanguage(language)) {
     return jsonResponse({ error: "Unknown language" }, headers, 404);
   }

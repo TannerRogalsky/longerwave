@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react";
+import { useCallback, useEffect, useState } from "react";
 import { spectrumDeckSchema, type SpectrumDeck } from "../../state/SpectrumCards";
 import { workerApiUrl } from "../../state/WorkerApi";
 
@@ -36,17 +36,26 @@ export function useSpectrumDeck(
     language !== undefined && revision !== undefined
       ? `${language}:${revision}`
       : undefined;
+  const [attempt, setAttempt] = useState(0);
   const [state, setState] = useState<{
     key: string;
     deck?: SpectrumDeck;
     error?: string;
   }>();
 
+  const retry = useCallback(() => {
+    if (key !== undefined) cache.delete(key);
+    setAttempt((value) => value + 1);
+  }, [key]);
+
   useEffect(() => {
     if (language === undefined || revision === undefined || key === undefined) {
       return;
     }
     let cancelled = false;
+    setState((current) =>
+      current?.key === key && current.deck ? current : { key }
+    );
     loadSpectrumDeck(language, revision)
       .then((deck) => {
         if (!cancelled) setState({ key, deck });
@@ -62,10 +71,10 @@ export function useSpectrumDeck(
     return () => {
       cancelled = true;
     };
-  }, [key, language, revision]);
+  }, [attempt, key, language, revision]);
 
   if (!state || state.key !== key) {
-    return {};
+    return { retry };
   }
-  return { deck: state.deck, error: state.error };
+  return { deck: state.deck, error: state.error, retry };
 }

@@ -40,14 +40,22 @@ write a new revision atomically (for example in a single D1 batch/transaction):
 
 1. Read `current_revision` from `spectrum_decks` for the language and choose
    `next_revision = current_revision + 1`.
-2. Insert a row into `spectrum_deck_revisions (language, revision, created_at)`.
-3. Insert the complete deck into `spectrum_deck_cards (language, revision, tier,
+2. Validate the complete deck before publishing:
+   - `basic` and `advanced` each contain between 1 and 1,000 cards.
+   - Every `left_term` and `right_term` is trimmed, non-empty, and at most 120
+     characters.
+3. Insert a row into `spectrum_deck_revisions (language, revision, created_at)`.
+4. Insert the complete deck into `spectrum_deck_cards (language, revision, tier,
    position, left_term, right_term)`, where `tier` is `basic` or `advanced`.
-4. Update `spectrum_decks SET current_revision = next_revision, updated_at = ?`
+5. Update `spectrum_decks SET current_revision = next_revision, updated_at = ?`
    for the language.
 
-New rooms and full room resets pick up `current_revision`; existing rooms keep
-the revision they pinned when created.
+D1's column constraints do not enforce the deck validation rules above, and the
+card API rejects decks that fail them. Publish the complete new revision in one
+transaction and only advance `current_revision` after validation and after all
+card rows are written, so new rooms never pin an incomplete or malformed
+revision. New rooms and full room resets pick up `current_revision`; existing
+rooms keep the revision they pinned when created.
 
 ## Translations
 

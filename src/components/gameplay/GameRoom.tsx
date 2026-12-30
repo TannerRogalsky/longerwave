@@ -43,13 +43,22 @@ function ConnectedRoom({ roomId, name, setName }: {
   const { connection, status } = useNetworkBackedGameState(roomId, name, i18n.resolvedLanguage || "en");
   const language = connection?.snapshot.game.deckLanguage;
   const revision = connection?.snapshot.game.deckRevision;
-  const { deck, error } = useSpectrumDeck(language, revision);
+  const { deck, error, retry } = useSpectrumDeck(language, revision);
   useEffect(() => {
     if (language && i18n.language !== language) void i18n.changeLanguage(language);
   }, [language, i18n]);
 
   if (!connection || i18n.language !== language) return <p role="status">{status}</p>;
-  if (error) return <p role="alert">{error}</p>;
+  if (error) {
+    return (
+      <div>
+        <p role="alert">{error}</p>
+        <button type="button" onClick={retry}>
+          Retry
+        </button>
+      </div>
+    );
+  }
   if (!deck) return <p role="status">Loading cards…</p>;
   const { snapshot, dispatch } = connection;
   const model = BuildGameModel(snapshot.game, dispatch, snapshot.playerId, deck, setName);

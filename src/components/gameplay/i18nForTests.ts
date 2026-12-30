@@ -10,7 +10,7 @@ i18n
   .init({
     lng: "en",
     fallbackLng: "en",
-    initImmediate: false,
+    initAsync: false,
 
     interpolation: {
       escapeValue: false, // not needed for react!!

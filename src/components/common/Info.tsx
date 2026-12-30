@@ -1,15 +1,14 @@
-import React from "react";
+import React, { ReactNode } from "react";
 import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
 import { faInfoCircle } from "@fortawesome/free-solid-svg-icons";
-import Tippy from "@tippyjs/react";
-import { ReactElement } from "react";
+import { Popover } from "./Popover";
 
-export function Info(props: { children: string | ReactElement<any> }) {
+export function Info(props: { children: ReactNode }) {
   return (
-    <Tippy content={props.children} placement="bottom">
+    <Popover content={props.children} placement="bottom" trigger="hover">
       <div style={{ margin: 8 }}>
         <FontAwesomeIcon icon={faInfoCircle} />
       </div>
-    </Tippy>
+    </Popover>
   );
 }

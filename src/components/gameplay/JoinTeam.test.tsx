@@ -1,9 +1,8 @@
 import { render, fireEvent, within, waitFor } from "@testing-library/react";
+import { vi } from "vitest";
 import { InitialGameState, GameState, Team } from "../../state/GameState";
 import { JoinTeam } from "./JoinTeam";
 import { TestContext } from "./TestContext";
-
-jest.useFakeTimers();
 
 test("Assigns player to the selected team", async () => {
   const gameState: GameState = {
@@ -16,7 +15,7 @@ test("Assigns player to the selected team", async () => {
     },
   };
 
-  const setState = jest.fn();
+  const setState = vi.fn();
   const component = await render(
     <TestContext gameState={gameState} playerId="player1" setState={setState}>
       <JoinTeam />

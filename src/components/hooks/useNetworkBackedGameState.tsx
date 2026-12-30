@@ -1,6 +1,6 @@
 import { useState, useEffect } from "react";
-import firebase from "firebase/app";
-import "firebase/database";
+import { onValue, ref, set } from "firebase/database";
+import { database } from "../../firebase";
 import { GameState, InitialGameState, Team } from "../../state/GameState";
 import { useTranslation } from "react-i18next";
 
@@ -15,17 +15,17 @@ export function useNetworkBackedGameState(
   );
 
   useEffect(() => {
-    const dbRef = firebase.database().ref("rooms/" + roomId);
+    const dbRef = ref(database, "rooms/" + roomId);
 
-    dbRef.on("value", (appState) => {
-      const networkGameState: GameState = appState.val();
-      const completeGameState = {
+    const unsubscribe = onValue(dbRef, (snapshot) => {
+      const networkGameState: GameState = snapshot.val();
+      const completeGameState: GameState = {
         ...InitialGameState(i18n.language),
         ...networkGameState,
       };
 
       if (networkGameState?.roundPhase === undefined) {
-        dbRef.set(completeGameState);
+        void set(dbRef, completeGameState);
         return;
       }
 
@@ -34,21 +34,19 @@ export function useNetworkBackedGameState(
           name: playerName,
           team: Team.Unset,
         };
-        dbRef.set(completeGameState);
+        void set(dbRef, completeGameState);
         return;
       }
 
       setGameState(completeGameState);
     });
-    return () => dbRef.off();
+    return () => unsubscribe();
   }, [playerId, playerName, roomId, i18n]);
-
-  const dbRef = firebase.database().ref("rooms/" + roomId);
 
   return [
     gameState,
     (newState: Partial<GameState>) => {
-      dbRef.set({
+      void set(ref(database, "rooms/" + roomId), {
         ...gameState,
         ...newState,
       });

@@ -1,5 +1,5 @@
 # Step 1: Use Node.js for building the app
-FROM node:21 AS builder
+FROM node:26 AS builder
 
 # Set the working directory
 WORKDIR /app
@@ -25,13 +25,13 @@ RUN if [ -f package-lock.json ]; then npm install; \
 
 # Copy the app's source code and build it
 COPY . ./
-RUN react-scripts build
+RUN npm run build
 
 # Use a lightweight NGINX image for serving the app
 FROM nginx:alpine
 
 # Copy the built files from the previous stage
-COPY --from=builder /app/build /usr/share/nginx/html
+COPY --from=builder /app/dist /usr/share/nginx/html
 
 # Copy a custom NGINX configuration file
 COPY .github/workflows/cloudzilla/master/nginx.conf /etc/nginx/conf.d/default.conf

@@ -1,10 +1,7 @@
 import { GameState, Team } from "./GameState";
 import memoize from "lodash/memoize";
 import { TFunction } from "i18next";
-
-const shuffleSeed: {
-  shuffle: <T>(arr: T[], seed: string) => T[];
-} = require("shuffle-seed");
+import seedrandom from "seedrandom";
 
 type Player = {
   id: string;
@@ -24,8 +21,22 @@ export interface GameModel {
 
 type SpectrumCard = [string, string];
 
+function seededShuffle<T>(cards: T[], seed: string): T[] {
+  const rng = seedrandom(seed);
+  const remaining = cards.map((_, index) => index);
+  const shuffled: T[] = [];
+
+  while (remaining.length > 0) {
+    const r = Math.floor(rng() * remaining.length);
+    const [index] = remaining.splice(r, 1);
+    shuffled.push(cards[index]);
+  }
+
+  return shuffled;
+}
+
 const getSeededDeck = memoize(
-  (seed: string, cards: SpectrumCard[]) => shuffleSeed.shuffle(cards, seed),
+  (seed: string, cards: SpectrumCard[]) => seededShuffle(cards, seed),
   (seed: string, cards: SpectrumCard[]) =>
     `${seed}|${cards.length}|${cards[0]?.[0] ?? ""}|${
       cards[cards.length - 1]?.[1] ?? ""

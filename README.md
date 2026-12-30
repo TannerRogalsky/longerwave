@@ -67,57 +67,40 @@ You can easily find the positions where the replacements take place via the firs
 You can simply run the project on your computer. The following steps are necessary:
 
 1. Clone or fork the repository
-2. Install node.js and npm
+2. Install node.js (version 22.12 or newer) and npm
 3. Change to the project directory
-4. Start the command `npm outdated` and check the outdated packages
-5. Run `npm update --save` to update all obsolete packages to the latest minor version
-6. Run the command `npm install` to install dependent and maybe missing packages
-7. Launch the application on the local system via `npm start
-8. The default browser will be called with the address `http://localhost:3000`
+4. Run the command `npm install` to install the dependencies
+5. Launch the application on the local system via `npm start` (or `npm run dev`)
+6. Open the address shown in the terminal (usually `http://localhost:5173`)
 
 ### Available Scripts
 
 In the project directory, you can run:
 
-#### `npm outdated` / `npm update --save` / `npm install`
+#### `npm install`
 
-Checks the included packages for up-to-dateness , updates them and installs required dependencies.
+Installs the dependencies locked in `package-lock.json`.
 
-#### `npm start`
+#### `npm start` / `npm run dev`
 
-Runs the app in the development mode.<br />
-Open [http://localhost:3000](http://localhost:3000) to view it in the browser.
+Runs the app in development mode with Vite.<br />
+Open the address shown in the terminal (usually [http://localhost:5173](http://localhost:5173)) to view it in the browser.
 
-The page will reload if you make edits.<br />
-You will also see any lint errors in the console.
+The page will reload if you make edits.
 
 #### `npm test`
 
-Launches the test runner in the interactive watch mode.<br />
-See the section about [running tests](https://facebook.github.io/create-react-app/docs/running-tests) for more information.
+Runs the test suite once with Vitest.<br />
+Use `npm run test:watch` to run the tests in watch mode.
 
 #### `npm run build`
 
-Builds the app for production to the `build` folder.<br />
-It correctly bundles React in production mode and optimizes the build for the best performance.
+Type-checks the project and builds the app for production into the `dist` folder.
 
-The build is minified and the filenames include the hashes.<br />
-Your app is ready to be deployed!
+#### `npm run preview`
 
-See the section about [deployment](https://facebook.github.io/create-react-app/docs/deployment) for more information.
+Serves the production build locally so you can preview it before deployment.
 
-#### `npm run eject`
+#### `npm run typecheck`
 
-**Note: this is a one-way operation. Once you `eject`, you can’t go back!**
-
-If you aren’t satisfied with the build tool and configuration choices, you can `eject` at any time. This command will remove the single build dependency from your project.
-
-Instead, it will copy all the configuration files and the transitive dependencies (webpack, Babel, ESLint, etc) right into your project so you have full control over them. All of the commands except `eject` will still work, but they will point to the copied scripts so you can tweak them. At this point you’re on your own.
-
-You don’t have to ever use `eject`. The curated feature set is suitable for small and middle deployments, and you shouldn’t feel obligated to use this feature. However we understand that this tool wouldn’t be useful if you couldn’t customize it when you are ready for it.
-
-#### Learn More
-
-You can learn more in the [Create React App documentation](https://facebook.github.io/create-react-app/docs/getting-started).
-
-To learn React, check out the [React documentation](https://reactjs.org/).
+Runs the TypeScript compiler without emitting files.

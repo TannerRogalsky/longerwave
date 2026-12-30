@@ -1,4 +1,4 @@
-const ColorScheme: any = require("color-scheme");
+import ColorScheme from "color-scheme";
 
 export function GetContrastingColors(hue: number): [string, string] {
   const scheme = new ColorScheme();

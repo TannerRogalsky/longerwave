@@ -1,6 +1,6 @@
 import "../App.css";
 
-import { BrowserRouter, Route, Switch } from "react-router-dom";
+import { BrowserRouter, Route, Routes } from "react-router-dom";
 import { GameRoom } from "./gameplay/GameRoom";
 import { CenteredColumn } from "./common/LayoutElements";
 import { CommonFooter } from "./common/CommonFooter";
@@ -18,14 +18,10 @@ function App() {
     <CenteredColumn>
       <div style={style}>
         <BrowserRouter>
-          <Switch>
-            <Route path="/:roomId">
-              <GameRoom />
-            </Route>
-            <Route path="/">
-              <LandingPage />
-            </Route>
-          </Switch>
+          <Routes>
+            <Route path="/:roomId" element={<GameRoom />} />
+            <Route path="/" element={<LandingPage />} />
+          </Routes>
           <CommonFooter />
         </BrowserRouter>
       </div>

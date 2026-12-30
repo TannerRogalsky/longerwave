@@ -2,8 +2,8 @@ import { useParams } from "react-router-dom";
 import { CenteredRow } from "./LayoutElements";
 import { faCogs, faUserEdit } from "@fortawesome/free-solid-svg-icons";
 import { faUndo } from "@fortawesome/free-solid-svg-icons";
-import Tippy from "@tippyjs/react";
 import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
+import { Popover } from "./Popover";
 import { useContext } from "react";
 import { GameModelContext } from "../../state/GameModelContext";
 import { InitialGameState } from "../../state/GameState";
@@ -25,11 +25,11 @@ export function RoomIdHeader() {
       <div style={{ margin: 4, padding: 4 }}>
         {t("roomidheader.roomid")} {roomId}
       </div>
-      <Tippy content={<RoomMenu />} interactive placement="bottom-end">
+      <Popover content={<RoomMenu />} placement="bottom-end" trigger="click">
         <div tabIndex={0} style={{ padding: 8 }}>
           <FontAwesomeIcon icon={faCogs} />
         </div>
-      </Tippy>
+      </Popover>
     </CenteredRow>
   );
 }

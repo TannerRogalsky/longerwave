@@ -1,4 +1,5 @@
-import { useHistory } from "react-router-dom";
+import React from "react";
+import { useNavigate } from "react-router-dom";
 import { RandomFourCharacterString } from "../../state/RandomFourCharacterString";
 import { CenteredColumn, CenteredRow } from "./LayoutElements";
 import { Button } from "./Button";
@@ -8,12 +9,12 @@ import { useTranslation } from "react-i18next";
 import { allLanguages } from "../../i18n";
 import { faLanguage } from "@fortawesome/free-solid-svg-icons";
 import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
-import { Tooltip } from "react-tippy";
+import { Popover } from "./Popover";
 
 export function LandingPage() {
   const { t } = useTranslation();
 
-  const history = useHistory();
+  const navigate = useNavigate();
   return (
     <CenteredColumn>
       <LongwaveAppTitle />
@@ -21,7 +22,7 @@ export function LandingPage() {
         <Button
           text={t("landingpage.create_room")}
           onClick={() => {
-            history.push("/" + RandomFourCharacterString());
+            navigate("/" + RandomFourCharacterString());
           }}
         />
         <LanguageMenu />
@@ -37,15 +38,11 @@ export function LandingPage() {
 
 function LanguageMenu() {
   return (
-    <Tooltip
-      interactive
-      position="bottom"
-      sticky
-      tabIndex={0}
-      html={<Languages />}
-    >
-      <FontAwesomeIcon size="lg" icon={faLanguage} />
-    </Tooltip>
+    <Popover content={<Languages />} placement="bottom" trigger="click">
+      <div tabIndex={0} style={{ padding: 8, cursor: "pointer" }}>
+        <FontAwesomeIcon size="lg" icon={faLanguage} />
+      </div>
+    </Popover>
   );
 }
 

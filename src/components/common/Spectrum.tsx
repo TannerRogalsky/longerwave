@@ -51,7 +51,9 @@ export function Spectrum(props: {
     padding: "4px 8px",
     fontWeight: "bold",
     maxWidth: 140,
-    overflowWrap: "anywhere",
+    overflowWrap: "normal",
+    wordBreak: "normal",
+    hyphens: "none",
     textAlign: "center",
   };
 

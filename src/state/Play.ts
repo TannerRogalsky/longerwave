@@ -76,7 +76,7 @@ export function play(game: GameState, id: string, action: GameAction): GameState
       return { ...game, players: remaining };
     }
     case "reset": {
-      const reset = InitialGameState(game.deckLanguage);
+      const reset = InitialGameState(game.deckLanguage, game.deckRevision);
       for (const [key, p] of Object.entries(players)) {
         reset.players[key] = { name: p.name, team: Team.Unset };
       }

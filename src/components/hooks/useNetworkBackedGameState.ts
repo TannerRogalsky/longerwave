@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from "react";
 import type { ClientMessage, GameAction, Snapshot } from "../../state/RoomMessages";
 import { roomLanguage } from "../../state/Languages";
+import { workerApiUrl } from "../../state/WorkerApi";
 
 export function useNetworkBackedGameState(roomId: string, name: string, language: string) {
   const [connection, setConnection] = useState<{
@@ -11,7 +12,7 @@ export function useNetworkBackedGameState(roomId: string, name: string, language
   const initialLanguage = useRef(roomLanguage(language));
 
   useEffect(() => {
-    const endpoint = new URL(`/api/rooms/${roomId}`, import.meta.env.VITE_WORKER_URL || location.origin);
+    const endpoint = new URL(workerApiUrl(`/api/rooms/${roomId}`));
     endpoint.protocol = endpoint.protocol === "https:" ? "wss:" : "ws:";
     const key = `longerwave.session.${roomId}`;
     const token = localStorage.getItem(key) || crypto.randomUUID();

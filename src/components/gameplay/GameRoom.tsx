@@ -3,6 +3,7 @@ import { useParams } from "react-router-dom";
 import { useTranslation } from "react-i18next";
 import { useStorageBackedState } from "../hooks/useStorageBackedState";
 import { useNetworkBackedGameState } from "../hooks/useNetworkBackedGameState";
+import { useSpectrumDeck } from "../hooks/useSpectrumDeck";
 import { GameModelContext } from "../../state/GameModelContext";
 import { BuildGameModel } from "../../state/BuildGameModel";
 import { RoomIdHeader } from "../common/RoomIdHeader";
@@ -38,16 +39,20 @@ function ConnectedRoom({ roomId, name, setName }: {
   name: string;
   setName: (name: string) => void;
 }) {
-  const { t, i18n } = useTranslation("spectrum-cards");
+  const { i18n } = useTranslation();
   const { connection, status } = useNetworkBackedGameState(roomId, name, i18n.resolvedLanguage || "en");
   const language = connection?.snapshot.game.deckLanguage;
+  const revision = connection?.snapshot.game.deckRevision;
+  const { deck, error } = useSpectrumDeck(language, revision);
   useEffect(() => {
     if (language && i18n.language !== language) void i18n.changeLanguage(language);
   }, [language, i18n]);
 
   if (!connection || i18n.language !== language) return <p role="status">{status}</p>;
+  if (error) return <p role="alert">{error}</p>;
+  if (!deck) return <p role="status">Loading cards…</p>;
   const { snapshot, dispatch } = connection;
-  const model = BuildGameModel(snapshot.game, dispatch, snapshot.playerId, t, setName);
+  const model = BuildGameModel(snapshot.game, dispatch, snapshot.playerId, deck, setName);
   return (
     <GameModelContext.Provider value={model}>
       <RoomIdHeader />

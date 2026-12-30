@@ -12,12 +12,16 @@ import {
   RoundPhase,
 } from "../../state/GameState";
 import { useTranslation } from "react-i18next";
+import { sampleSpectrumDeck } from "../../state/SampleSpectrumDeck";
 
 export function FakeRooms() {
-  const cardsTranslation = useTranslation("spectrum-cards");
+  const { i18n } = useTranslation();
 
   const [gameState, setGameState] = useState<GameState>({
-    ...InitialGameState(cardsTranslation.i18n.language),
+    ...InitialGameState(
+      i18n.resolvedLanguage || "en",
+      sampleSpectrumDeck.revision
+    ),
     gameType: GameType.Teams,
     roundPhase: RoundPhase.PickTeams,
     players: {
@@ -54,7 +58,7 @@ export function FakeRooms() {
           viewFor(gameState, playerId),
           (action) => setGameState((state) => play(state, playerId, action)),
           playerId,
-          cardsTranslation.t,
+          sampleSpectrumDeck,
           () => {}
         )}
       >

@@ -1,8 +1,8 @@
 import { GameView, Team, TurnSummaryModel } from "./GameState";
 import type { GameAction } from "./RoomMessages";
 import memoize from "lodash/memoize";
-import { TFunction } from "i18next";
 import seedrandom from "seedrandom";
+import type { SpectrumDeck } from "./SpectrumCards";
 
 type Player = {
   id: string;
@@ -38,9 +38,10 @@ function seededShuffle<T>(cards: T[], seed: string): T[] {
 }
 
 const getSeededDeck = memoize(
-  (seed: string, cards: SpectrumCard[]) => seededShuffle(cards, seed),
-  (seed: string, cards: SpectrumCard[]) =>
-    `${seed}|${cards.length}|${cards[0]?.[0] ?? ""}|${
+  (seed: string, revision: number, cards: SpectrumCard[]) =>
+    seededShuffle(cards, seed),
+  (seed: string, revision: number, cards: SpectrumCard[]) =>
+    `${seed}|${revision}|${cards.length}|${cards[0]?.[0] ?? ""}|${
       cards[cards.length - 1]?.[1] ?? ""
     }`
 );
@@ -49,7 +50,7 @@ export function BuildGameModel(
   gameState: GameView,
   dispatch: GameModel["dispatch"],
   localPlayerId: string,
-  tSpectrumCards: TFunction<"spectrum-cards">,
+  deck: SpectrumDeck,
   setPlayerName: (newName: string) => void
 ): GameModel {
   const clueGiver = gameState.players[gameState.clueGiver]
@@ -59,14 +60,12 @@ export function BuildGameModel(
       }
     : null;
 
-  const basicCards = tSpectrumCards("basic", {
-    returnObjects: true,
-  }) as SpectrumCard[];
-  const advancedCards = tSpectrumCards("advanced", {
-    returnObjects: true,
-  }) as SpectrumCard[];
-  const AllCards = [...basicCards, ...advancedCards];
-  const spectrumDeck = getSeededDeck(gameState.deckSeed, AllCards);
+  const AllCards = [...deck.basic, ...deck.advanced];
+  const spectrumDeck = getSeededDeck(
+    gameState.deckSeed,
+    gameState.deckRevision,
+    AllCards
+  );
   const cardsAt = (index: number) => ({
     spectrumCardX: spectrumDeck[index % spectrumDeck.length],
     spectrumCardY: spectrumDeck[(index + 1) % spectrumDeck.length],

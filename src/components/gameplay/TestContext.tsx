@@ -3,6 +3,7 @@ import { vi } from "vitest";
 import { GameState } from "../../state/GameState";
 import { BuildGameModel, GameModel } from "../../state/BuildGameModel";
 import { GameModelContext } from "../../state/GameModelContext";
+import { sampleSpectrumDeck } from "../../state/SampleSpectrumDeck";
 import { I18nextProvider } from "react-i18next";
 import i18n from "./i18nForTests";
 
@@ -18,7 +19,7 @@ export function TestContext(props: {
         props.gameState,
         props.dispatch || vi.fn(),
         props.playerId,
-        i18n.getFixedT("en", "spectrum-cards"),
+        sampleSpectrumDeck,
         () => {}
       )}
     >

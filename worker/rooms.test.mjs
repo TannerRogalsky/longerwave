@@ -12,7 +12,7 @@ const sockets = new Set();
 beforeAll(async () => {
   server = await createServer({
     configFile: false,
-    plugins: [cloudflare({ persistState: false })],
+    plugins: [cloudflare({ persistState: false, inspectorPort: false })],
     server: { host: "127.0.0.1", port: 0 },
     logLevel: "error",
   });

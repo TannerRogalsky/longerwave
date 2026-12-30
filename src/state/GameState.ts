@@ -83,13 +83,17 @@ export interface GameState {
   coopBonusTurns: number;
   previousTurn: TurnSummaryModel | null;
   deckLanguage: string;
+  deckRevision: number;
 }
 
 export type GameView = Omit<GameState, "spectrumTarget"> & {
   spectrumTarget?: SpectrumValue;
 };
 
-export function InitialGameState(deckLanguage: string): GameState {
+export function InitialGameState(
+  deckLanguage: string,
+  deckRevision = 1
+): GameState {
   return {
     gameType: GameType.Teams,
     roundPhase: RoundPhase.SetupGame,
@@ -108,5 +112,6 @@ export function InitialGameState(deckLanguage: string): GameState {
     coopBonusTurns: 0,
     previousTurn: null,
     deckLanguage: deckLanguage,
+    deckRevision: deckRevision,
   };
 }

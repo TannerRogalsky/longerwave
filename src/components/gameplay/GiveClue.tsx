@@ -1,11 +1,10 @@
 import React, { useRef, useContext, useState } from "react";
 
-import { GameType, RoundPhase } from "../../state/GameState";
+import { GameType } from "../../state/GameState";
 import { Spectrum } from "../common/Spectrum";
 import { CenteredColumn, CenteredRow } from "../common/LayoutElements";
 import { Button } from "../common/Button";
 import { GameModelContext } from "../../state/GameModelContext";
-import { RandomSpectrumTarget } from "../../state/RandomSpectrumTarget";
 import { Info } from "../common/Info";
 import { Animate } from "../common/Animate";
 import { useTranslation } from "react-i18next";
@@ -18,7 +17,7 @@ export function GiveClue() {
     clueGiver,
     spectrumCardX,
     spectrumCardY,
-    setGameState,
+    dispatch,
   } = useContext(GameModelContext);
   const inputElement = useRef<HTMLInputElement>(null);
   const [disableSubmit, setDisableSubmit] = useState(
@@ -26,9 +25,6 @@ export function GiveClue() {
   );
 
   if (!clueGiver) {
-    setGameState({
-      clueGiver: localPlayer.id,
-    });
     return null;
   }
 
@@ -51,22 +47,14 @@ export function GiveClue() {
   }
 
   const submit = () => {
-    if (!inputElement.current?.value?.length) {
+    if (!inputElement.current?.value.trim()) {
       return false;
     }
 
-    setGameState({
-      clue: inputElement.current.value,
-      guess: { x: 10, y: 10 },
-      roundPhase: RoundPhase.MakeGuess,
-    });
+    dispatch({ type: "clue", clue: inputElement.current.value });
   };
 
-  const redrawCard = () =>
-    setGameState({
-      deckIndex: gameState.deckIndex + 2,
-      spectrumTarget: RandomSpectrumTarget(),
-    });
+  const redrawCard = () => dispatch({ type: "redraw" });
 
   return (
     <div>
@@ -86,6 +74,7 @@ export function GiveClue() {
         <CenteredRow>
           <input
             type="text"
+            maxLength={256}
             placeholder={t("giveclue.clue")}
             ref={inputElement}
             onKeyDown={(event) => {
@@ -95,7 +84,7 @@ export function GiveClue() {
               submit();
             }}
             onChange={() =>
-              setDisableSubmit(!inputElement.current?.value?.length)
+              setDisableSubmit(!inputElement.current?.value.trim())
             }
           />
           <Info>

@@ -113,7 +113,7 @@ function toPlayerRow(playerId: string) {
 }
 
 function PlayerRow(props: { playerId: string }) {
-  const { gameState, setGameState } = useContext(GameModelContext);
+  const { gameState, dispatch } = useContext(GameModelContext);
   const player = gameState.players[props.playerId];
   const [hovered, setHovered] = useState(false);
 
@@ -129,16 +129,13 @@ function PlayerRow(props: { playerId: string }) {
       onMouseLeave={() => setHovered(false)}
     >
       {player.name}
-      {hovered ? (
+      {hovered && props.playerId !== gameState.clueGiver ? (
         <div
           style={{
             ...iconContainerStyle,
             cursor: "pointer",
           }}
-          onClick={() => {
-            delete gameState.players[props.playerId];
-            setGameState(gameState);
-          }}
+          onClick={() => dispatch({ type: "remove", playerId: props.playerId })}
         >
           <FontAwesomeIcon icon={faTimesCircle} />
         </div>

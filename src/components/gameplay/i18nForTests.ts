@@ -9,6 +9,7 @@ i18n
   .use(Backend)
   .init({
     lng: "en",
+    ns: ["translation", "spectrum-cards"],
     fallbackLng: "en",
     initAsync: false,
 

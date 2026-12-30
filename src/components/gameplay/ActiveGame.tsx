@@ -12,7 +12,7 @@ import { GameModelContext } from "../../state/GameModelContext";
 import { PreviousTurnResult } from "./PreviousTurnResult";
 
 export function ActiveGame() {
-  const { gameState, localPlayer } = useContext(GameModelContext);
+  const { gameState, localPlayer, previousTurn } = useContext(GameModelContext);
 
   if (gameState.roundPhase === RoundPhase.SetupGame) {
     return <SetupGame />;
@@ -33,9 +33,7 @@ export function ActiveGame() {
       {gameState.roundPhase === RoundPhase.CounterGuess && <CounterGuess />}
       {gameState.roundPhase === RoundPhase.ViewScore && <ViewScore />}
       <Scoreboard />
-      {gameState.previousTurn && (
-        <PreviousTurnResult {...gameState.previousTurn} />
-      )}
+      {previousTurn && <PreviousTurnResult {...previousTurn} />}
     </>
   );
 }

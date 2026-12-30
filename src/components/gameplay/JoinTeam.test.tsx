@@ -15,9 +15,9 @@ test("Assigns player to the selected team", async () => {
     },
   };
 
-  const setState = vi.fn();
+  const dispatch = vi.fn();
   const component = await render(
-    <TestContext gameState={gameState} playerId="player1" setState={setState}>
+    <TestContext gameState={gameState} playerId="player1" dispatch={dispatch}>
       <JoinTeam />
     </TestContext>
   );
@@ -37,15 +37,7 @@ test("Assigns player to the selected team", async () => {
 
   await fireEvent.click(button);
 
-  expect(setState).toHaveBeenCalledWith({
-    players: {
-      player1: {
-        id: "player1",
-        name: "Player",
-        team: Team.Left,
-      },
-    },
-  });
+  expect(dispatch).toHaveBeenCalledWith({ type: "team", team: Team.Left });
 });
 
 test("Shows current team members", () => {

@@ -13,6 +13,7 @@ export function InputName(props: { setName: (name: string) => void }) {
       <div>{t("inputname.your_name")}:</div>
       <input
         type="text"
+        maxLength={64}
         style={{ margin: 16 }}
         ref={inputRef}
         onKeyDown={(event) => {
@@ -22,7 +23,8 @@ export function InputName(props: { setName: (name: string) => void }) {
           if (event.key !== "Enter") {
             return true;
           }
-          props.setName(inputRef.current.value);
+          const name = inputRef.current.value.trim();
+          if (name) props.setName(name);
         }}
       />
     </CenteredColumn>

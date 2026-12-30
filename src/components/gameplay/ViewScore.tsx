@@ -6,12 +6,11 @@ import { Button } from "../common/Button";
 import {
   GameType,
   Team,
-  InitialGameState,
   TeamName,
   TeamReverse,
 } from "../../state/GameState";
 import { GameModelContext } from "../../state/GameModelContext";
-import { NewRound } from "../../state/NewRound";
+import { nextTeam } from "../../state/Play";
 import { IsCounterGuessCorrect } from "../../state/ScoreRound";
 import { Info } from "../common/Info";
 
@@ -22,7 +21,7 @@ export function ViewScore() {
   const { gameState, clueGiver, spectrumCardX, spectrumCardY } =
     useContext(GameModelContext);
 
-  if (!clueGiver) {
+  if (!clueGiver || !gameState.spectrumTarget) {
     return null;
   }
 
@@ -78,9 +77,8 @@ export function ViewScore() {
 }
 
 function NextTurnOrEndGame() {
-  const { t, i18n } = useTranslation();
-  const cardsTranslation = useTranslation("spectrum-cards");
-  const { gameState, localPlayer, clueGiver, setGameState } =
+  const { t } = useTranslation();
+  const { gameState, localPlayer, clueGiver, dispatch } =
     useContext(GameModelContext);
 
   if (!clueGiver) {
@@ -90,13 +88,7 @@ function NextTurnOrEndGame() {
   const resetButton = (
     <Button
       text={t("viewscore.reset_game")}
-      onClick={() => {
-        setGameState({
-          ...InitialGameState(i18n.language),
-          deckSeed: gameState.deckSeed,
-          deckIndex: gameState.deckIndex,
-        });
-      }}
+      onClick={() => dispatch({ type: "reset", keepDeck: true })}
     />
   );
 
@@ -143,48 +135,10 @@ function NextTurnOrEndGame() {
     );
   }
 
-  const score = GetScore(gameState.spectrumTarget, gameState.guess);
-
   const scoringTeamString = TeamName(clueGiver.team, t);
-
-  let bonusTurn = false;
-
-  const nextTeam = (() => {
-    if (gameState.gameType !== GameType.Teams) {
-      return Team.Unset;
-    }
-
-    if (score === 4) {
-      if (
-        gameState.leftScore < gameState.rightScore &&
-        clueGiver.team === Team.Left
-      ) {
-        bonusTurn = true;
-        return Team.Left;
-      }
-      if (
-        gameState.rightScore < gameState.leftScore &&
-        clueGiver.team === Team.Right
-      ) {
-        bonusTurn = true;
-        return Team.Right;
-      }
-    }
-
-    return TeamReverse(clueGiver.team);
-  })();
-
-  const eligibleToDraw = (() => {
-    if (clueGiver.id === localPlayer.id) {
-      return false;
-    }
-
-    if (gameState.gameType !== GameType.Teams) {
-      return true;
-    }
-
-    return localPlayer.team === nextTeam;
-  })();
+  const next = nextTeam(gameState);
+  const bonusTurn = gameState.gameType === GameType.Teams && next === clueGiver.team;
+  const eligibleToDraw = clueGiver.id !== localPlayer.id && localPlayer.team === next;
 
   return (
     <>
@@ -199,11 +153,7 @@ function NextTurnOrEndGame() {
       {eligibleToDraw && (
         <Button
           text={t("viewscore.draw_next_card")}
-          onClick={() =>
-            setGameState(
-              NewRound(localPlayer.id, gameState, cardsTranslation.t)
-            )
-          }
+          onClick={() => dispatch({ type: "draw" })}
         />
       )}
     </>

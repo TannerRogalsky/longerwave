@@ -1,0 +1,112 @@
+import { DurableObject } from "cloudflare:workers";
+import { GameState, InitialGameState, Team } from "../src/state/GameState";
+import { play, viewFor } from "../src/state/Play";
+import { clientMessage, Snapshot } from "../src/state/RoomMessages";
+
+const pagesOrigins = ["https://tannerrogalsky.com", "https://tannerrogalsky.github.io"];
+const lifetime = 24 * 60 * 60 * 1000;
+type StoredRoom = {
+  game: GameState;
+  sessions: Record<string, string>;
+  step: number;
+  expires: number;
+};
+
+export default {
+  async fetch(request, _env, ctx) {
+    const url = new URL(request.url);
+    const match = /^\/api\/rooms\/([A-Za-z0-9_-]{1,64})$/.exec(url.pathname);
+    if (!match) return new Response("Room not found", { status: 404 });
+    if (request.method !== "GET" || request.headers.get("Upgrade")?.toLowerCase() !== "websocket") {
+      return new Response("WebSocket required", { status: 426 });
+    }
+    const origin = request.headers.get("Origin");
+    if (!origin || (origin !== url.origin && !pagesOrigins.includes(origin))) {
+      return new Response("Origin not allowed", { status: 403 });
+    }
+    return ctx.exports.Room.getByName(match[1].toUpperCase()).fetch(request);
+  },
+} satisfies ExportedHandler<Env>;
+
+export class Room extends DurableObject<Env> {
+  async fetch() {
+    const [client, server] = Object.values(new WebSocketPair());
+    this.ctx.acceptWebSocket(server);
+    if (this.ctx.getWebSockets().length > 64) server.close(4001, "Room is full");
+    return new Response(null, { status: 101, webSocket: client });
+  }
+
+  async webSocketMessage(socket: WebSocket, raw: string | ArrayBuffer) {
+    if (typeof raw !== "string" || raw.length > 4096) {
+      return socket.close(4002, "Invalid message");
+    }
+    let data: unknown;
+    try {
+      data = JSON.parse(raw);
+    } catch {
+      return socket.close(4002, "Invalid JSON");
+    }
+    const parsed = clientMessage.safeParse(data);
+    if (!parsed.success) return socket.close(4002, "Invalid action");
+    const msg = parsed.data;
+    let room = this.ctx.storage.kv.get<StoredRoom>("room");
+    const fresh = !room;
+    const id: string | null = socket.deserializeAttachment();
+
+    if (msg.type === "join") {
+      if (id) return socket.close(4002, "Already joined");
+      room ??= { game: InitialGameState(msg.language), sessions: {}, step: 0, expires: 0 };
+      const players = room.game.players;
+      const playerId = room.sessions[msg.token] ?? crypto.randomUUID();
+      if (!players[playerId] && Object.keys(players).length >= 64) {
+        return socket.close(4001, "Room is full");
+      }
+      room.sessions[msg.token] = playerId;
+      players[playerId] = { name: msg.name, team: players[playerId]?.team ?? Team.Unset };
+      socket.serializeAttachment(playerId);
+    } else {
+      if (!room || !id || !room.game.players[id]) return socket.close(4002, "Join first");
+      if (msg.step !== room.step) return;
+      const next = play(room.game, id, msg.action);
+      if (next === room.game) return;
+      if (msg.action.type === "remove") {
+        for (const [token, key] of Object.entries(room.sessions)) {
+          if (key === msg.action.playerId) delete room.sessions[token];
+        }
+      }
+      // Moves and roster updates can arrive concurrently within the same phase.
+      if (next.roundPhase !== room.game.roundPhase || msg.action.type === "redraw" ||
+          msg.action.type === "reset") room.step++;
+      room.game = next;
+    }
+
+    room.expires = Date.now() + lifetime;
+    this.ctx.storage.kv.put("room", room);
+    const alarm = fresh ? this.ctx.storage.setAlarm(room.expires) : undefined;
+    for (const peer of this.ctx.getWebSockets()) {
+      const playerId: string | null = peer.deserializeAttachment();
+      if (!playerId || peer.readyState !== WebSocket.OPEN) continue;
+      if (!room.game.players[playerId]) {
+        peer.close(4003, "Removed from room");
+        continue;
+      }
+      const snapshot: Snapshot = { playerId, step: room.step, game: viewFor(room.game, playerId) };
+      peer.send(JSON.stringify(snapshot));
+    }
+    await alarm;
+  }
+
+  async alarm() {
+    const room = this.ctx.storage.kv.get<StoredRoom>("room");
+    if (room && room.expires > Date.now()) {
+      await this.ctx.storage.setAlarm(room.expires);
+      return;
+    }
+    for (const peer of this.ctx.getWebSockets()) peer.close(4004, "Room expired");
+    await this.ctx.storage.deleteAll();
+  }
+
+  async webSocketClose(socket: WebSocket) {
+    socket.close();
+  }
+}

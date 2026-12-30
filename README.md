@@ -22,7 +22,7 @@ The first team to score 10 points wins.
 To add a new translation, follow these steps:
 
 1. Determine the ISO language code for your target language. See https://www.andiamo.co.uk/resources/iso-language-codes/
-2. Add the new language code to `src/i18n.tsx` in the "allLanguages" array
+2. Add the language code to `allLanguages` in `src/state/Languages.ts`.
 3. Copy the contents of `public/locales/en` into a new folder `public/locales\XX` for your language code
 4. Translate the files `translation.json` and `spectrum-cards` into the target language
 5. Test the adapted language by starting the local server, selecting the new language and testing the correct display.
@@ -67,7 +67,7 @@ You can easily find the positions where the replacements take place via the firs
 You can simply run the project on your computer. The following steps are necessary:
 
 1. Clone or fork the repository
-2. Install node.js (version 22.12 or newer) and npm
+2. Install Node.js (version 22.19 or newer) and npm
 3. Change to the project directory
 4. Run the command `npm install` to install the dependencies
 5. Launch the application on the local system via `npm start` (or `npm run dev`)
@@ -83,19 +83,23 @@ Installs the dependencies locked in `package-lock.json`.
 
 #### `npm start` / `npm run dev`
 
-Runs the app in development mode with Vite.<br />
+Runs the app and a local Cloudflare Worker with Vite.<br />
 Open the address shown in the terminal (usually [http://localhost:5173](http://localhost:5173)) to view it in the browser.
 
-The page will reload if you make edits.
+Open the same room link in two separate browser profiles to test multiplayer.
+Tabs in the same profile share a room identity. Local Durable Object data stays
+under `.cloudflare/`. Leave `VITE_WORKER_URL` unset for local development.
 
 #### `npm test`
 
-Runs the test suite once with Vitest.<br />
+Runs the gameplay tests and WebSocket integration tests against a temporary
+local Worker with persistence disabled.<br />
 Use `npm run test:watch` to run the tests in watch mode.
 
 #### `npm run build`
 
-Type-checks the project and builds the app for production into the `dist` folder.
+Generates Cloudflare types, checks the app and Worker, and builds both under
+`.cloudflare/output/`.
 
 #### `npm run preview`
 
@@ -103,4 +107,29 @@ Serves the production build locally so you can preview it before deployment.
 
 #### `npm run typecheck`
 
-Runs the TypeScript compiler without emitting files.
+Generates Cloudflare runtime types and checks the client and Worker separately.
+
+## Multiplayer and deployment
+
+The `longerwave` Worker serves the app and routes `/api/rooms/:code` WebSocket
+connections to one SQLite-backed Durable Object per room. The Worker validates
+actions, calculates scores and sends the target only to the clue giver until
+reveal. Room codes are case-insensitive. Anyone with a code can join and reset
+the room. Rooms allow up to 64 players and expire after 24 hours of inactivity.
+Existing Firebase rooms are separate; reusing a code here starts a fresh game.
+
+1. Sign in with `npx cf auth login` and check the target account with
+   `npx cf auth whoami`. Confirm that the `longerwave` Worker name is available
+   for the first deployment.
+2. Run `npm test`, `npm run build`, then `npm run deploy -- --prebuilt`.
+   Cloudflare provisions the `Room` class declared in `cloudflare.config.ts`.
+   The resulting HTTPS Worker URL serves the entire game, including direct
+   room links.
+3. To keep the existing GitHub Pages URL, set the GitHub Actions **repository
+   variable** `VITE_WORKER_URL` to the Worker's HTTPS origin. Then run the
+   Pages workflow on `main`. It uses `npm run build:pages` to create `dist/`
+   with the `/longerwave/` base path. The URL is public; never put credentials
+   in it. If the Pages domain changes, update `pagesOrigins` in `worker/index.ts`.
+
+The Pages workflow only publishes the client. Deploy Worker changes separately
+before publishing client changes that depend on them.

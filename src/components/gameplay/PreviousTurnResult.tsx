@@ -1,11 +1,11 @@
 import React from "react";
-import { TurnSummaryModel } from "../../state/GameState";
+import type { GameModel } from "../../state/BuildGameModel";
 import { CenteredColumn } from "../common/LayoutElements";
 import { Spectrum } from "../common/Spectrum";
 
 import { useTranslation } from "react-i18next";
 
-export function PreviousTurnResult(props: TurnSummaryModel) {
+export function PreviousTurnResult(props: NonNullable<GameModel["previousTurn"]>) {
   const { t } = useTranslation();
   const style: React.CSSProperties = {
     borderTop: "1px solid black",

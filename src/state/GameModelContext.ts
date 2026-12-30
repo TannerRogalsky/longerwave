@@ -12,11 +12,7 @@ export const GameModelContext = createContext<GameModel>({
   clueGiver: null,
   spectrumCardX: ["left", "right"],
   spectrumCardY: ["bottom", "top"],
-  setGameState: (newState) => {
-    console.warn(
-      "GameModelContext not provided. Got setGameState: " +
-        JSON.stringify(newState)
-    );
-  },
+  previousTurn: null,
+  dispatch: () => { throw new Error("GameModelContext not provided"); },
   setPlayerName: () => {},
 });

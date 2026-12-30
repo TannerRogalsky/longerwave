@@ -1,4 +1,5 @@
-import { GameState, Team } from "./GameState";
+import { GameView, Team, TurnSummaryModel } from "./GameState";
+import type { GameAction } from "./RoomMessages";
 import memoize from "lodash/memoize";
 import { TFunction } from "i18next";
 import seedrandom from "seedrandom";
@@ -10,12 +11,13 @@ type Player = {
 };
 
 export interface GameModel {
-  gameState: GameState;
+  gameState: GameView;
   localPlayer: Player;
   clueGiver: Player | null;
   spectrumCardX: [string, string];
   spectrumCardY: [string, string];
-  setGameState: (newState: Partial<GameState>) => void;
+  previousTurn: (TurnSummaryModel & { spectrumCardX: SpectrumCard; spectrumCardY: SpectrumCard }) | null;
+  dispatch: (action: GameAction) => void;
   setPlayerName: (newName: string) => void;
 }
 
@@ -44,8 +46,8 @@ const getSeededDeck = memoize(
 );
 
 export function BuildGameModel(
-  gameState: GameState,
-  setGameState: (newState: Partial<GameState>) => void,
+  gameState: GameView,
+  dispatch: GameModel["dispatch"],
   localPlayerId: string,
   tSpectrumCards: TFunction<"spectrum-cards">,
   setPlayerName: (newName: string) => void
@@ -65,6 +67,10 @@ export function BuildGameModel(
   }) as SpectrumCard[];
   const AllCards = [...basicCards, ...advancedCards];
   const spectrumDeck = getSeededDeck(gameState.deckSeed, AllCards);
+  const cardsAt = (index: number) => ({
+    spectrumCardX: spectrumDeck[index % spectrumDeck.length],
+    spectrumCardY: spectrumDeck[(index + 1) % spectrumDeck.length],
+  });
 
   return {
     gameState,
@@ -73,10 +79,12 @@ export function BuildGameModel(
       id: localPlayerId,
     },
     clueGiver,
-    spectrumCardX: spectrumDeck[gameState.deckIndex % spectrumDeck.length],
-    spectrumCardY:
-      spectrumDeck[(gameState.deckIndex + 1) % spectrumDeck.length],
-    setGameState,
+    ...cardsAt(gameState.deckIndex),
+    previousTurn: gameState.previousTurn && {
+      ...gameState.previousTurn,
+      ...cardsAt(gameState.previousTurn.deckIndex),
+    },
+    dispatch,
     setPlayerName,
   };
 }

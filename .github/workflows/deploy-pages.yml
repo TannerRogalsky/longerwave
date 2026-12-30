@@ -31,7 +31,14 @@ jobs:
         run: npm ci
 
       - name: Build for GitHub Pages
-        run: npm run build -- --base=/longerwave/
+        env:
+          VITE_WORKER_URL: ${{ vars.VITE_WORKER_URL }}
+        run: |
+          if [[ "$VITE_WORKER_URL" != https://* ]]; then
+            echo "::error::Set VITE_WORKER_URL to the deployed Longerwave Worker URL."
+            exit 1
+          fi
+          npm run build:pages
 
       - name: Add SPA fallback and disable Jekyll
         run: |

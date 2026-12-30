@@ -6,7 +6,6 @@ import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
 import { Popover } from "./Popover";
 import { useContext } from "react";
 import { GameModelContext } from "../../state/GameModelContext";
-import { InitialGameState } from "../../state/GameState";
 
 import { useTranslation } from "react-i18next";
 
@@ -35,8 +34,8 @@ export function RoomIdHeader() {
 }
 
 function RoomMenu() {
-  const { t, i18n } = useTranslation();
-  const { setGameState, setPlayerName } = useContext(GameModelContext);
+  const { t } = useTranslation();
+  const { dispatch, setPlayerName } = useContext(GameModelContext);
 
   const menuItemProps = {
     style: { margin: 8, cursor: "pointer" },
@@ -47,7 +46,7 @@ function RoomMenu() {
     <div>
       <div
         {...menuItemProps}
-        onClick={() => setGameState(InitialGameState(i18n.language))}
+        onClick={() => dispatch({ type: "reset", keepDeck: false })}
       >
         <FontAwesomeIcon icon={faUndo} /> {t("roomidheader.reset_room")}
       </div>

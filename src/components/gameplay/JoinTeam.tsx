@@ -5,14 +5,12 @@ import { Button } from "../common/Button";
 import { LongwaveAppTitle } from "../common/Title";
 import { useContext } from "react";
 import { GameModelContext } from "../../state/GameModelContext";
-import { NewTeamGame } from "../../state/NewGame";
 
 import { useTranslation } from "react-i18next";
 
 export function JoinTeam() {
   const { t } = useTranslation();
-  const cardsTranslation = useTranslation("spectrum-cards");
-  const { gameState, localPlayer, setGameState } = useContext(GameModelContext);
+  const { gameState, localPlayer, dispatch } = useContext(GameModelContext);
 
   const leftTeam = Object.keys(gameState.players).filter(
     (playerId) => gameState.players[playerId].team === Team.Left
@@ -21,27 +19,7 @@ export function JoinTeam() {
     (playerId) => gameState.players[playerId].team === Team.Right
   );
 
-  const joinTeam = (team: Team) => {
-    setGameState({
-      players: {
-        ...gameState.players,
-        [localPlayer.id]: {
-          ...localPlayer,
-          team,
-        },
-      },
-    });
-  };
-
-  const startGame = () =>
-    setGameState(
-      NewTeamGame(
-        gameState.players,
-        localPlayer.id,
-        gameState,
-        cardsTranslation.t
-      )
-    );
+  const joinTeam = (team: Team.Left | Team.Right) => dispatch({ type: "team", team });
 
   return (
     <CenteredColumn>
@@ -79,7 +57,11 @@ export function JoinTeam() {
         </CenteredColumn>
       </CenteredRow>
       {gameState.roundPhase === RoundPhase.PickTeams && (
-        <Button text={t("jointeam.start_game")} onClick={startGame} />
+        <Button
+          text={t("jointeam.start_game")}
+          disabled={localPlayer.team === Team.Unset}
+          onClick={() => dispatch({ type: "start" })}
+        />
       )}
     </CenteredColumn>
   );

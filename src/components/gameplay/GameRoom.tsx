@@ -1,83 +1,55 @@
+import { useEffect } from "react";
 import { useParams } from "react-router-dom";
-import React from "react";
+import { useTranslation } from "react-i18next";
 import { useStorageBackedState } from "../hooks/useStorageBackedState";
 import { useNetworkBackedGameState } from "../hooks/useNetworkBackedGameState";
-import { InputName } from "./InputName";
-import { RandomFourCharacterString } from "../../state/RandomFourCharacterString";
 import { GameModelContext } from "../../state/GameModelContext";
-import { ActiveGame } from "./ActiveGame";
 import { BuildGameModel } from "../../state/BuildGameModel";
 import { RoomIdHeader } from "../common/RoomIdHeader";
+import { ActiveGame } from "./ActiveGame";
 import { FakeRooms } from "./FakeRooms";
-import { useTranslation } from "react-i18next";
+import { InputName } from "./InputName";
 
 export function GameRoom() {
-  const { roomId } = useParams<{ roomId: string }>();
-  if (roomId === undefined) {
-    throw new Error("RoomId missing");
-  }
+  const { roomId } = useParams();
+  const params = new URLSearchParams(window.location.search);
+  const suggested = params.get("rocketcrab") ? params.get("name") : "";
+  const [name, setName] = useStorageBackedState("", "name");
+  useEffect(() => {
+    if (suggested?.trim()) setName(suggested.trim());
+  }, [suggested]);
 
-  const [playerName, setPlayerName] = useStorageBackedState("", "name");
-
-  const [playerId] = useStorageBackedState(
-    RandomFourCharacterString(),
-    "playerId"
-  );
-
-  const [gameState, setGameState] = useNetworkBackedGameState(
-    roomId,
-    playerId,
-    playerName
-  );
-
-  const cardsTranslation = useTranslation("spectrum-cards");
-
-  if (
-    gameState.deckLanguage !== null &&
-    cardsTranslation.i18n.language !== gameState.deckLanguage
-  ) {
-    cardsTranslation.i18n.changeLanguage(gameState.deckLanguage);
-    return null;
-  }
-
-  if (roomId === "MULTIPLAYER_TEST") {
-    return <FakeRooms />;
-  }
-
-  const gameModel = BuildGameModel(
-    gameState,
-    setGameState,
-    playerId,
-    cardsTranslation.t,
-    setPlayerName
-  );
-
-  if (playerName.length === 0) {
-    return (
-      <InputName
-        setName={(name) => {
-          setPlayerName(name);
-          gameState.players[playerId].name = name;
-          setGameState(gameState);
-        }}
-      />
-    );
-  }
-
-  const searchParams = new URLSearchParams(window.location.search);
-  if (searchParams.get("rocketcrab")) {
-    const rocketcrabPlayerName = searchParams.get("name");
-    if (rocketcrabPlayerName !== null && rocketcrabPlayerName !== playerName) {
-      setPlayerName(rocketcrabPlayerName);
-    }
-  }
-
-  if (!gameState?.players?.[playerId]) {
-    return null;
-  }
+  if (roomId === "MULTIPLAYER_TEST") return <FakeRooms />;
+  if (!roomId || !/^[a-zA-Z0-9_-]{1,64}$/.test(roomId)) return <p>Invalid room code.</p>;
+  if (!name.trim()) return <InputName setName={setName} />;
 
   return (
-    <GameModelContext.Provider value={gameModel}>
+    <ConnectedRoom
+      key={`${roomId}:${name}`}
+      roomId={roomId.toUpperCase()}
+      name={name.trim().slice(0, 64)}
+      setName={setName}
+    />
+  );
+}
+
+function ConnectedRoom({ roomId, name, setName }: {
+  roomId: string;
+  name: string;
+  setName: (name: string) => void;
+}) {
+  const { t, i18n } = useTranslation("spectrum-cards");
+  const { connection, status } = useNetworkBackedGameState(roomId, name, i18n.resolvedLanguage || "en");
+  const language = connection?.snapshot.game.deckLanguage;
+  useEffect(() => {
+    if (language && i18n.language !== language) void i18n.changeLanguage(language);
+  }, [language, i18n]);
+
+  if (!connection || i18n.language !== language) return <p role="status">{status}</p>;
+  const { snapshot, dispatch } = connection;
+  const model = BuildGameModel(snapshot.game, dispatch, snapshot.playerId, t, setName);
+  return (
+    <GameModelContext.Provider value={model}>
       <RoomIdHeader />
       <ActiveGame />
     </GameModelContext.Provider>

@@ -2,6 +2,7 @@ import React, { useState } from "react";
 import { GameModelContext } from "../../state/GameModelContext";
 import { ActiveGame } from "./ActiveGame";
 import { BuildGameModel } from "../../state/BuildGameModel";
+import { play, viewFor } from "../../state/Play";
 import { CenteredRow, CenteredColumn } from "../common/LayoutElements";
 import {
   InitialGameState,
@@ -39,12 +40,6 @@ export function FakeRooms() {
     },
   });
 
-  const setPartialGameState = (newState: Partial<GameState>) =>
-    setGameState({
-      ...gameState,
-      ...newState,
-    });
-
   const style: React.CSSProperties = {
     width: 500,
     margin: 4,
@@ -56,8 +51,8 @@ export function FakeRooms() {
     <div style={style}>
       <GameModelContext.Provider
         value={BuildGameModel(
-          gameState,
-          setPartialGameState,
+          viewFor(gameState, playerId),
+          (action) => setGameState((state) => play(state, playerId, action)),
           playerId,
           cardsTranslation.t,
           () => {}

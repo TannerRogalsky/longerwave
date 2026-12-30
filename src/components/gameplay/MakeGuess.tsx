@@ -1,16 +1,12 @@
 import React, { useContext } from "react";
 import {
   GameType,
-  RoundPhase,
-  SpectrumValue,
   TeamName,
 } from "../../state/GameState";
 import { Spectrum } from "../common/Spectrum";
 import { CenteredColumn } from "../common/LayoutElements";
 import { Button } from "../common/Button";
 import { GameModelContext } from "../../state/GameModelContext";
-import { RecordEvent } from "../../TrackEvent";
-import { ScoreCoopRound } from "../../state/ScoreRound";
 
 import { useTranslation } from "react-i18next";
 
@@ -22,7 +18,7 @@ export function MakeGuess() {
     clueGiver,
     spectrumCardX,
     spectrumCardY,
-    setGameState,
+    dispatch,
   } = useContext(GameModelContext);
 
   if (!clueGiver) {
@@ -81,11 +77,7 @@ export function MakeGuess() {
         spectrumCardX={spectrumCardX}
         spectrumCardY={spectrumCardY}
         handleValue={gameState.guess}
-        onChange={(guess: SpectrumValue) => {
-          setGameState({
-            guess,
-          });
-        }}
+        onChange={(guess) => dispatch({ type: "move", guess })}
       />
       <CenteredColumn>
         <div>
@@ -97,27 +89,7 @@ export function MakeGuess() {
             text={t("makeguess.guess_for_team", {
               teamname: TeamName(localPlayer.team, t),
             })}
-            onClick={() => {
-              RecordEvent("guess_submitted", {
-                spectrum_card_x: spectrumCardX.join("|"),
-                spectrum_card_y: spectrumCardY.join("|"),
-                clue: gameState.clue,
-                target: `${gameState.spectrumTarget.x},${gameState.spectrumTarget.y}`,
-                guess: `${gameState.guess.x},${gameState.guess.y}`,
-              });
-
-              if (gameState.gameType === GameType.Teams) {
-                setGameState({
-                  roundPhase: RoundPhase.CounterGuess,
-                });
-              } else if (gameState.gameType === GameType.Cooperative) {
-                setGameState(ScoreCoopRound(gameState));
-              } else {
-                setGameState({
-                  roundPhase: RoundPhase.ViewScore,
-                });
-              }
-            }}
+            onClick={() => dispatch({ type: "submit" })}
           />
         </div>
       </CenteredColumn>

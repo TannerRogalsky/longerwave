@@ -1,0 +1,9 @@
+{
+  "extends": "../tsconfig.json",
+  "compilerOptions": {
+    "lib": ["ES2022"],
+    "types": [],
+    "allowImportingTsExtensions": true
+  },
+  "include": ["./*.ts", "../cloudflare.config.ts", "../.cloudflare/types/index.d.ts"]
+}

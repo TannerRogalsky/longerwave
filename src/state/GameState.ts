@@ -58,8 +58,7 @@ export type SpectrumValue = {
 export type CounterGuess = "up-left" | "up-right" | "down-left" | "down-right";
 
 export type TurnSummaryModel = {
-  spectrumCardX: [string, string];
-  spectrumCardY: [string, string];
+  deckIndex: number;
   clueGiverName: string;
   clue: string;
   spectrumTarget: SpectrumValue;
@@ -83,8 +82,12 @@ export interface GameState {
   coopScore: number;
   coopBonusTurns: number;
   previousTurn: TurnSummaryModel | null;
-  deckLanguage: string | null;
+  deckLanguage: string;
 }
+
+export type GameView = Omit<GameState, "spectrumTarget"> & {
+  spectrumTarget?: SpectrumValue;
+};
 
 export function InitialGameState(deckLanguage: string): GameState {
   return {

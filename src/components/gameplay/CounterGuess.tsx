@@ -4,7 +4,6 @@ import { Spectrum } from "../common/Spectrum";
 import { CenteredColumn, CenteredRow } from "../common/LayoutElements";
 import { Button } from "../common/Button";
 import { GameModelContext } from "../../state/GameModelContext";
-import { ScoreTeamRound } from "../../state/ScoreRound";
 
 import { useTranslation } from "react-i18next";
 
@@ -17,7 +16,7 @@ export function CounterGuess() {
     clueGiver,
     spectrumCardX,
     spectrumCardY,
-    setGameState,
+    dispatch,
   } = useContext(GameModelContext);
 
   if (!clueGiver) {
@@ -66,29 +65,19 @@ export function CounterGuess() {
       <CenteredRow style={{ flexWrap: "wrap", maxWidth: 420, margin: "0 auto" }}>
         <Button
           text={t("counterguess.more_up_left")}
-          onClick={() =>
-            setGameState(ScoreTeamRound(gameState, clueGiver.team, "up-left"))
-          }
+          onClick={() => dispatch({ type: "counter", direction: "up-left" })}
         />
         <Button
           text={t("counterguess.more_up_right")}
-          onClick={() =>
-            setGameState(ScoreTeamRound(gameState, clueGiver.team, "up-right"))
-          }
+          onClick={() => dispatch({ type: "counter", direction: "up-right" })}
         />
         <Button
           text={t("counterguess.more_down_left")}
-          onClick={() =>
-            setGameState(ScoreTeamRound(gameState, clueGiver.team, "down-left"))
-          }
+          onClick={() => dispatch({ type: "counter", direction: "down-left" })}
         />
         <Button
           text={t("counterguess.more_down_right")}
-          onClick={() =>
-            setGameState(
-              ScoreTeamRound(gameState, clueGiver.team, "down-right")
-            )
-          }
+          onClick={() => dispatch({ type: "counter", direction: "down-right" })}
         />
       </CenteredRow>
     </div>

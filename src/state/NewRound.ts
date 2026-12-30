@@ -1,35 +1,26 @@
 import { RoundPhase, GameState } from "./GameState";
 import { RandomSpectrumTarget } from "./RandomSpectrumTarget";
-import { BuildGameModel } from "./BuildGameModel";
-import { TFunction } from "i18next";
 
 export function NewRound(
   playerId: string,
-  gameState: GameState,
-  tSpectrumCards: TFunction<"spectrum-cards">
+  gameState: GameState
 ): Partial<GameState> {
-  const gameModel = BuildGameModel(
-    gameState,
-    () => {},
-    playerId,
-    tSpectrumCards,
-    () => {}
-  );
-
   const newState: Partial<GameState> = {
     clueGiver: playerId,
     roundPhase: RoundPhase.GiveClue,
     deckIndex: gameState.deckIndex + 2,
     turnsTaken: gameState.turnsTaken + 1,
     spectrumTarget: RandomSpectrumTarget(),
+    clue: "",
+    guess: { x: 10, y: 10 },
   };
 
-  if (gameModel.clueGiver !== null) {
+  const giver = gameState.players[gameState.clueGiver];
+  if (giver) {
     newState.previousTurn = {
-      spectrumCardX: gameModel.spectrumCardX,
-      spectrumCardY: gameModel.spectrumCardY,
+      deckIndex: gameState.deckIndex,
       spectrumTarget: gameState.spectrumTarget,
-      clueGiverName: gameModel.clueGiver.name,
+      clueGiverName: giver.name,
       clue: gameState.clue,
       guess: gameState.guess,
     };

@@ -29,7 +29,7 @@ export function CommonFooter() {
           <img
             alt="Patreon logo"
             title={t("commonfooter.support_patreon")}
-            src="./Digital-Patreon-Wordmark_FieryCoral.png"
+            src={`${import.meta.env.BASE_URL}Digital-Patreon-Wordmark_FieryCoral.png`}
             style={{ width: "150px", margin: 8 }}
           />
         </a>
@@ -54,7 +54,7 @@ function AffiliateLink() {
       <img
         width="100px"
         alt="Wavelength board game on Amazon"
-        src="./wavelength_box_small.jpg"
+        src={`${import.meta.env.BASE_URL}wavelength_box_small.jpg`}
       />
     </a>
   );

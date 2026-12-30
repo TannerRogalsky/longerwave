@@ -13,11 +13,13 @@ const style: React.CSSProperties = {
   border: "1px solid black",
 };
 
+const basename = import.meta.env.BASE_URL.replace(/\/$/, "") || "/";
+
 function App() {
   return (
     <CenteredColumn>
       <div style={style}>
-        <BrowserRouter>
+        <BrowserRouter basename={basename}>
           <Routes>
             <Route path="/:roomId" element={<GameRoom />} />
             <Route path="/" element={<LandingPage />} />
